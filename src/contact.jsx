@@ -1,4 +1,18 @@
-const { useState: useContactState } = React;
+const { useState: useContactState, useEffect: useContactEffect } = React;
+
+const SENT_KEY = 'contact_sent_at';
+const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+function wasRecentlySent() {
+  try {
+    const ts = localStorage.getItem(SENT_KEY);
+    return ts && Date.now() - Number(ts) < COOLDOWN_MS;
+  } catch { return false; }
+}
+
+function markSent() {
+  try { localStorage.setItem(SENT_KEY, String(Date.now())); } catch { /* noop */ }
+}
 
 const contactStyles = {
   section: {
@@ -119,6 +133,7 @@ const contactStyles = {
     color: 'rgba(255,255,255,0.35)',
   },
   footer: {
+    position: 'relative',
     marginTop: 160,
     paddingTop: 48,
     borderTop: '1px solid #161616',
@@ -126,6 +141,16 @@ const contactStyles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: 28,
+  },
+  version: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    fontFamily: "'Inter', sans-serif",
+    fontSize: 10,
+    letterSpacing: '0.2em',
+    color: 'rgba(255,255,255,0.07)',
+    userSelect: 'none',
   },
   socials: {
     display: 'flex',
@@ -242,7 +267,7 @@ function Contact() {
   const [focused, setFocused] = useContactState(null);
   const [hoverSubmit, setHoverSubmit] = useContactState(false);
   const [submitting, setSubmitting] = useContactState(false);
-  const [sent, setSent] = useContactState(false);
+  const [sent, setSent] = useContactState(() => wasRecentlySent());
   const [submitError, setSubmitError] = useContactState(null);
   const [hovered, setHovered] = useContactState(null);
 
@@ -258,7 +283,6 @@ function Contact() {
     else if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'Invalid email';
     if (!form.subject.trim()) e.subject = 'Required';
     if (!form.message.trim()) e.message = 'Required';
-    else if (form.message.trim().length < 10) e.message = 'Too short';
     return e;
   };
 
@@ -277,6 +301,7 @@ function Contact() {
       .then((res) => {
         setSubmitting(false);
         if (res.ok) {
+          markSent();
           setSent(true);
         } else {
           return res.json().then((data) => {
@@ -419,6 +444,7 @@ function Contact() {
             ))}
           </div>
           <div style={contactStyles.copy}>© 2026 Eshwar · All Rights Reserved</div>
+          <div style={contactStyles.version}>v3</div>
         </div>
       </div>
     </section>
