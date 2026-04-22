@@ -306,7 +306,7 @@ function Contact() {
             </div>
           </div>
         ) : (
-          <form style={contactStyles.form} onSubmit={submit} noValidate>
+          <form className="contact-form" style={contactStyles.form} onSubmit={submit} noValidate>
             <Field
               id="name"
               label="Name"
@@ -368,7 +368,7 @@ function Contact() {
               </div>
             )}
 
-            <div style={contactStyles.actions}>
+            <div className="contact-actions" style={contactStyles.actions}>
               <div style={contactStyles.hint}>
                 {submitting ? 'Sending…' : 'All fields required'}
               </div>
@@ -393,7 +393,7 @@ function Contact() {
           </form>
         )}
 
-        <div style={contactStyles.footer}>
+        <div className="contact-footer" style={contactStyles.footer}>
           <div style={contactStyles.brand}>
             <img src="assets/logo-white.png" alt="Eshwar" style={contactStyles.brandImg} />
           </div>
