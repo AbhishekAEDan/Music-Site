@@ -133,14 +133,14 @@ function Listen() {
   return (
     <section id="listen" style={listenStyles.section}>
       <div style={listenStyles.inner}>
-        <div style={listenStyles.header}>
+        <div className="listen-header" style={listenStyles.header}>
           <div>
             <div style={listenStyles.sectionLabel}>— Listen Now</div>
           </div>
           <div style={listenStyles.index}>01 / 01</div>
         </div>
 
-        <div style={listenStyles.grid}>
+        <div className="listen-grid" style={listenStyles.grid}>
           <div style={listenStyles.embedWrap}>
             <iframe
               data-testid="embed-iframe"

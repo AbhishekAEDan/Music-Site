@@ -73,7 +73,7 @@ function Nav() {
         borderBottom: `1px solid ${scrolled ? 'rgba(255,255,255,0.06)' : 'transparent'}`,
       }}
     >
-      <div style={navStyles.inner}>
+      <div className="nav-inner" style={navStyles.inner}>
         <a href="#top" style={navStyles.brand} aria-label="Eshwar — Home">
           <img
             src="assets/logo-white.png"

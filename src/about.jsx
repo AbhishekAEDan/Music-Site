@@ -81,8 +81,8 @@ const aboutStyles = {
 function About() {
   return (
     <section id="about" style={aboutStyles.section}>
-      <div style={aboutStyles.inner}>
-        <div style={aboutStyles.labelCol}>
+      <div className="about-inner" style={aboutStyles.inner}>
+        <div className="about-label-col" style={aboutStyles.labelCol}>
           <div style={aboutStyles.sectionLabel}>— 02</div>
           <h2 style={aboutStyles.sectionTitle}>About</h2>
         </div>
