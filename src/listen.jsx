@@ -117,18 +117,125 @@ const listenStyles = {
     letterSpacing: '0.12em',
     textTransform: 'uppercase',
   },
+  cover: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+    aspectRatio: '1 / 1',
+    objectFit: 'cover',
+  },
+  earlier: {
+    marginTop: 120,
+    paddingTop: 28,
+    borderTop: '1px solid #181818',
+  },
+  earlierHeader: {
+    marginBottom: 48,
+  },
+  earlierTitle: {
+    fontFamily: "'Oswald', sans-serif",
+    fontSize: 'clamp(28px, 3vw, 40px)',
+    fontWeight: 600,
+    letterSpacing: '0.02em',
+    textTransform: 'uppercase',
+    lineHeight: 1.05,
+    marginBottom: 12,
+  },
 };
 
-const STREAMING = [
-  { name: 'Spotify',      Icon: window.IconSpotify,     href: 'https://open.spotify.com/track/3Gz0tN5T2ZvjQSHGspug0A?si=f550634f1be64a87' },
-  { name: 'Apple Music',  Icon: window.IconAppleMusic,  href: 'https://music.apple.com/us/album/always-and-forever-single/1886542963' },
-  { name: 'YouTube',      Icon: window.IconYouTube,     href: 'https://youtu.be/cTDs9CzNOdw?si=6wi6NHSQDAqSlBux' },
-  { name: 'SoundCloud',   Icon: window.IconSoundCloud,  href: 'https://on.soundcloud.com/3tl92RgCu7CMzTeQCZ' },
-  { name: 'Amazon Music', Icon: window.IconAmazonMusic, href: 'https://music.amazon.com/tracks/B0GT6Z5LXN' },
+const STREAM_SERVICES = [
+  { key: 'spotify',     name: 'Spotify',      Icon: window.IconSpotify },
+  { key: 'appleMusic',  name: 'Apple Music',  Icon: window.IconAppleMusic },
+  { key: 'youtube',     name: 'YouTube',      Icon: window.IconYouTube },
+  { key: 'soundcloud',  name: 'SoundCloud',   Icon: window.IconSoundCloud },
+  { key: 'amazonMusic', name: 'Amazon Music', Icon: window.IconAmazonMusic },
 ];
 
-function Listen() {
+// Rows for every service the release lists. An empty URL shows "Soon"
+// and is not clickable; a filled one shows "Open".
+function StreamList({ links, idPrefix }) {
   const [hoverRow, setHoverRow] = useListenState(null);
+  const rows = STREAM_SERVICES.filter((s) => s.key in links);
+
+  return (
+    <div style={listenStyles.streamList}>
+      {rows.map(({ key, name, Icon }) => {
+        const href = links[key];
+        const rowId = `${idPrefix}-${key}`;
+        const hovered = href && hoverRow === rowId;
+
+        if (!href) {
+          return (
+            <div
+              key={key}
+              style={{ ...listenStyles.streamRow, cursor: 'default', color: 'rgba(255,255,255,0.4)' }}
+            >
+              <Icon size={18} />
+              <span>{name}</span>
+              <span style={{ fontSize: 11, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.35)' }}>Soon</span>
+            </div>
+          );
+        }
+
+        return (
+          <a
+            key={key}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              ...listenStyles.streamRow,
+              color: hovered ? '#fff' : 'rgba(255,255,255,0.7)',
+              paddingLeft: hovered ? 14 : 4,
+              background: hovered ? 'rgba(255,255,255,0.025)' : 'transparent',
+            }}
+            onMouseEnter={() => setHoverRow(rowId)}
+            onMouseLeave={() => setHoverRow(null)}
+          >
+            <Icon size={18} />
+            <span>{name}</span>
+            <span
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                color: 'rgba(255,255,255,0.5)',
+                transform: hovered ? 'translateX(4px)' : 'translateX(0)',
+                transition: 'transform 200ms ease',
+              }}
+            >
+              <span style={{ fontSize: 11, letterSpacing: '0.3em' }}>Open</span>
+              <window.IconArrow size={14} />
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+function SpotifyEmbed({ trackId, height, title }) {
+  return (
+    <iframe
+      data-testid="embed-iframe"
+      style={{ borderRadius: 12, display: 'block' }}
+      src={`https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`}
+      width="100%"
+      height={height}
+      frameBorder="0"
+      allowFullScreen=""
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="lazy"
+      title={title}
+    />
+  );
+}
+
+function Listen() {
+  const featured = window.FEATURED_RELEASE;
+  const earlier = window.EARLIER_RELEASES;
+  const isOut = featured.status === 'out-now';
+  const total = String(1 + earlier.length).padStart(2, '0');
 
   return (
     <section id="listen" style={listenStyles.section}>
@@ -137,76 +244,72 @@ function Listen() {
           <div>
             <div style={listenStyles.sectionLabel}>— Listen Now</div>
           </div>
-          <div style={listenStyles.index}>01 / 01</div>
+          <div style={listenStyles.index}>01 / {total}</div>
         </div>
 
+        {/* Featured release */}
         <div className="listen-grid" style={listenStyles.grid}>
           <div style={listenStyles.embedWrap}>
-            <iframe
-              data-testid="embed-iframe"
-              style={{ borderRadius: 12, display: 'block' }}
-              src="https://open.spotify.com/embed/track/3Gz0tN5T2ZvjQSHGspug0A?utm_source=generator&theme=0"
-              width="100%"
-              height="352"
-              frameBorder="0"
-              allowFullScreen=""
-              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-              loading="lazy"
-              title="Spotify embed"
-            />
+            {isOut && featured.spotifyTrackId ? (
+              <SpotifyEmbed trackId={featured.spotifyTrackId} height="352" title={`${featured.title} on Spotify`} />
+            ) : (
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet={`${featured.cover}-600.webp 600w, ${featured.cover}-1200.webp 1200w`}
+                  sizes="(max-width: 768px) 100vw, 580px"
+                />
+                <img
+                  src={`${featured.cover}-1200.jpg`}
+                  srcSet={`${featured.cover}-600.jpg 600w, ${featured.cover}-1200.jpg 1200w`}
+                  sizes="(max-width: 768px) 100vw, 580px"
+                  width="1200"
+                  height="1200"
+                  alt={`${featured.title} — Eshwar, single cover`}
+                  style={listenStyles.cover}
+                />
+              </picture>
+            )}
           </div>
 
           <div style={listenStyles.info}>
-            <div style={listenStyles.releaseLabel}>Single · Out Now</div>
-            <h3 style={listenStyles.trackTitle}>Always and Forever</h3>
-            <div style={listenStyles.trackMeta}>Eshwar &nbsp;·&nbsp; 2026</div>
+            <div style={listenStyles.releaseLabel}>
+              {isOut ? 'New Single · Out Now' : 'New Single · Coming Soon'}
+            </div>
+            <h3 style={listenStyles.trackTitle}>{featured.title}</h3>
+            <div style={listenStyles.trackMeta}>Eshwar &nbsp;·&nbsp; {featured.year}</div>
 
             <div style={listenStyles.divider} />
 
-            <div style={listenStyles.streamLabel}>Stream &amp; Buy</div>
-
-            <div style={listenStyles.streamList}>
-              {STREAMING.map(({ name, Icon, href }) => {
-                const hovered = hoverRow === name;
-                return (
-                  <a
-                    key={name}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      ...listenStyles.streamRow,
-                      color: hovered ? '#fff' : 'rgba(255,255,255,0.7)',
-                      paddingLeft: hovered ? 14 : 4,
-                      background: hovered ? 'rgba(255,255,255,0.025)' : 'transparent',
-                    }}
-                    onMouseEnter={() => setHoverRow(name)}
-                    onMouseLeave={() => setHoverRow(null)}
-                  >
-                    <Icon size={18} />
-                    <span>{name}</span>
-                    <span
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        color: 'rgba(255,255,255,0.5)',
-                        transform: hovered ? 'translateX(4px)' : 'translateX(0)',
-                        transition: 'transform 200ms ease',
-                      }}
-                    >
-                      <span style={{ fontSize: 11, letterSpacing: '0.3em' }}>Open</span>
-                      <window.IconArrow size={14} />
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
+            <div style={listenStyles.streamLabel}>{isOut ? 'Stream & Buy' : 'Coming Soon To'}</div>
+            <StreamList links={featured.links} idPrefix="featured" />
           </div>
         </div>
+
+        {/* Earlier releases */}
+        {earlier.map((rel, i) => (
+          <div key={rel.title} style={listenStyles.earlier}>
+            <div style={{ ...listenStyles.sectionLabel, ...listenStyles.earlierHeader }}>
+              — Earlier Release
+            </div>
+            <div className="listen-grid" style={listenStyles.grid}>
+              <div style={listenStyles.embedWrap}>
+                <SpotifyEmbed trackId={rel.spotifyTrackId} height="152" title={`${rel.title} on Spotify`} />
+              </div>
+              <div style={listenStyles.info}>
+                <div style={listenStyles.releaseLabel}>Single · Out Now</div>
+                <h3 style={listenStyles.earlierTitle}>{rel.title}</h3>
+                <div style={{ ...listenStyles.trackMeta, marginBottom: 24 }}>Eshwar &nbsp;·&nbsp; {rel.year}</div>
+                <div style={listenStyles.streamLabel}>Stream &amp; Buy</div>
+                <StreamList links={rel.links} idPrefix={`earlier-${i}`} />
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
 window.Listen = Listen;
+

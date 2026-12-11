@@ -3,7 +3,28 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ESHWAR</title>
+<title>Ah Need You So — Eshwar</title>
+<meta name="description" content="Eshwar — new single &quot;Ah Need You So&quot; coming soon. Listen to &quot;Always and Forever&quot; on Spotify, Apple Music, YouTube and more." />
+<link rel="canonical" href="https://eshwarhq.com/" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="music.song" />
+<meta property="og:site_name" content="Eshwar" />
+<meta property="og:title" content="Ah Need You So — Eshwar" />
+<meta property="og:description" content="New single &quot;Ah Need You So&quot; — coming soon." />
+<meta property="og:url" content="https://eshwarhq.com/" />
+<!-- RELEASE DAY: swap the share image to ah-need-you-so-1200.jpg (1200x1200) or an "Out Now" card -->
+<meta property="og:image" content="https://eshwarhq.com/assets/releases/ah-need-you-so-share-coming-soon.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="675" />
+<meta property="og:image:alt" content="Ah Need You So — Eshwar, single cover" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Ah Need You So — Eshwar" />
+<meta name="twitter:description" content="New single &quot;Ah Need You So&quot; — coming soon." />
+<meta name="twitter:image" content="https://eshwarhq.com/assets/releases/ah-need-you-so-share-coming-soon.jpg" />
+<meta name="twitter:image:alt" content="Ah Need You So — Eshwar, single cover" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -66,6 +87,19 @@
       gap: 40px !important;
     }
     #listen { padding: 72px 20px 80px !important; }
+    /* Hero: stack text over teaser, centred */
+    .hero-grid {
+      grid-template-columns: 1fr !important;
+      gap: 32px !important;
+      padding: 150px 20px 72px !important;
+      text-align: center !important;
+    }
+    .hero-text, .hero-release { align-items: center !important; text-align: center !important; }
+    .hero-wordmark { width: min(72vw, 360px) !important; margin: 0 auto !important; }
+    .hero-release { margin-top: 28px !important; }
+    .hero-teaser { height: auto !important; width: min(64vw, 260px) !important; }
+    .hero-scroll { display: none !important; }
+    .hero-status > span:first-child { display: none !important; }
     .listen-header { flex-direction: column !important; gap: 4px !important; }
 
     /* About: stack description under heading */
@@ -99,6 +133,7 @@
 <body>
 <div id="root"></div>
 
+<script type="text/babel" src="src/releases.jsx"></script>
 <script type="text/babel" src="src/icons.jsx"></script>
 <script type="text/babel" src="src/nav.jsx"></script>
 <script type="text/babel" src="src/hero.jsx"></script>

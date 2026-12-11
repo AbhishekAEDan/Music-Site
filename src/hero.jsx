@@ -41,9 +41,51 @@ const heroStyles = {
   content: {
     position: 'relative',
     zIndex: 2,
-    textAlign: 'center',
-    padding: '0 24px',
     width: '100%',
+    maxWidth: 1240,
+    margin: '0 auto',
+    padding: '120px 48px 100px',
+    display: 'grid',
+    gridTemplateColumns: '1.25fr 1fr',
+    alignItems: 'center',
+    gap: 64,
+  },
+  textCol: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    textAlign: 'left',
+  },
+  mediaCol: {
+    display: 'flex',
+    justifyContent: 'center',
+  },
+  teaser: {
+    display: 'block',
+    height: 'min(640px, 70vh)',
+    maxWidth: '100%',
+    aspectRatio: '9 / 16',
+    objectFit: 'cover',
+    borderRadius: 12,
+    border: '1px solid #1c1c1c',
+    background: '#0d0d0d',
+    boxShadow: '0 30px 120px rgba(0,0,0,0.6)',
+  },
+  songTitle: {
+    fontFamily: "'Oswald', sans-serif",
+    fontSize: 'clamp(40px, 5.2vw, 76px)',
+    fontWeight: 600,
+    letterSpacing: '0.02em',
+    textTransform: 'uppercase',
+    lineHeight: 1.02,
+    margin: 0,
+  },
+  songMeta: {
+    fontFamily: "'Inter', sans-serif",
+    fontSize: 12,
+    letterSpacing: '0.2em',
+    textTransform: 'uppercase',
+    color: 'rgba(255,255,255,0.45)',
   },
   eyebrow: {
     fontFamily: "'Inter', sans-serif",
@@ -66,18 +108,17 @@ const heroStyles = {
   },
   display: {
     display: 'block',
-    width: 'min(78vw, 1100px)',
+    width: 'min(44vw, 620px)',
     height: 'auto',
-    margin: '0 auto',
+    margin: '0 0 0 -8px',
     filter: 'drop-shadow(0 4px 80px rgba(255,255,255,0.05))',
   },
   meta: {
-    marginTop: 64,
+    marginTop: 48,
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 28,
+    alignItems: 'flex-start',
+    gap: 14,
   },
   trackLine: {
     fontFamily: "'Inter', sans-serif",
@@ -90,6 +131,17 @@ const heroStyles = {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 18,
+  },
+  releaseStatus: {
+    fontFamily: "'Inter', sans-serif",
+    fontSize: 11,
+    fontWeight: 400,
+    letterSpacing: '0.45em',
+    textTransform: 'uppercase',
+    color: 'rgba(255,255,255,0.55)',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 14,
   },
   trackLineLine: {
     display: 'inline-block',
@@ -211,6 +263,10 @@ function Hero() {
     };
   }, []);
 
+  const release = window.FEATURED_RELEASE;
+  const isOut = release.status === 'out-now';
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const parallax = (amt) => ({
     transform: `translate3d(${mouse.x * amt}px, ${mouse.y * amt}px, 0)`,
   });
@@ -246,35 +302,64 @@ function Hero() {
       />
       <div style={heroStyles.vignette} />
 
-      <div style={heroStyles.content}>
-        <h1 className="hero-title" style={{ margin: 0, ...parallax(6) }}>
-          <img
-            src="assets/logo-white.png"
-            alt="Eshwar"
-            style={heroStyles.display}
-          />
-        </h1>
+      <div className="hero-grid" style={heroStyles.content}>
+        <div className="hero-text" style={heroStyles.textCol}>
+          <h1 className="hero-title" style={{ margin: 0, ...parallax(6) }}>
+            <img
+              className="hero-wordmark"
+              src="assets/logo-white.png"
+              alt="Eshwar"
+              style={heroStyles.display}
+            />
+          </h1>
 
-        <div className="hero-meta" style={heroStyles.meta}>
-          <div style={heroStyles.trackLine}>
-            <span style={heroStyles.trackLineLine} />
-            <span>Always and Forever</span>
-            <span style={heroStyles.trackLineLine} />
+          <div className="hero-meta hero-release" style={heroStyles.meta}>
+            <div className="hero-status" style={heroStyles.releaseStatus}>
+              <span style={heroStyles.trackLineLine} />
+              <span>{isOut ? 'New Single — Out Now' : 'New Single — Coming Soon'}</span>
+            </div>
+            <h2 className="hero-song" style={heroStyles.songTitle}>{release.title}</h2>
+            <div style={heroStyles.songMeta}>Eshwar &nbsp;·&nbsp; Single &nbsp;·&nbsp; {release.year}</div>
+            <a
+              href="#listen"
+              onMouseEnter={() => setCtaHover(true)}
+              onMouseLeave={() => setCtaHover(false)}
+              style={{
+                ...heroStyles.cta,
+                marginTop: 16,
+                background: ctaHover ? '#fff' : 'transparent',
+                color: ctaHover ? '#000' : '#fff',
+                borderColor: ctaHover ? '#fff' : 'rgba(255,255,255,0.5)',
+              }}
+            >
+              <span>Listen Now</span>
+              <window.IconArrow size={14} />
+            </a>
           </div>
-          <a
-            href="#listen"
-            onMouseEnter={() => setCtaHover(true)}
-            onMouseLeave={() => setCtaHover(false)}
-            style={{
-              ...heroStyles.cta,
-              background: ctaHover ? '#fff' : 'transparent',
-              color: ctaHover ? '#000' : '#fff',
-              borderColor: ctaHover ? '#fff' : 'rgba(255,255,255,0.5)',
-            }}
-          >
-            <span>Listen Now</span>
-            <window.IconArrow size={14} />
-          </a>
+        </div>
+
+        <div className="hero-media" style={heroStyles.mediaCol}>
+          {release.teaser && !reduceMotion ? (
+            <video
+              className="hero-teaser"
+              src={release.teaser}
+              poster={`${release.cover}-600.jpg`}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-label={`${release.title} — teaser`}
+              style={heroStyles.teaser}
+            />
+          ) : (
+            <img
+              className="hero-teaser"
+              src={`${release.cover}-600.jpg`}
+              alt={`${release.title} — Eshwar, single cover`}
+              style={{ ...heroStyles.teaser, aspectRatio: '1 / 1', height: 'auto', width: 'min(100%, 480px)' }}
+            />
+          )}
         </div>
       </div>
 
