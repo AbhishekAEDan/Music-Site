@@ -83,22 +83,23 @@ function About() {
     <section id="about" style={aboutStyles.section}>
       <div className="about-inner" style={aboutStyles.inner}>
         <div className="about-label-col" style={aboutStyles.labelCol}>
-          <div style={aboutStyles.sectionLabel}>— 02</div>
-          <h2 style={aboutStyles.sectionTitle}>About</h2>
+          <div className="rv" style={aboutStyles.sectionLabel}><window.BrushDash />02</div>
+          <h2 className="rv-head" style={aboutStyles.sectionTitle}>About</h2>
+          <window.BrushLine width="min(100%, 260px)" style={{ marginTop: 14 }} />
         </div>
         <div>
-          <p style={aboutStyles.body}>
+          <p className="rv" style={aboutStyles.body}>
             Music has been part of Eshwar's life since childhood — from playing
             instruments to chasing the feeling of creating something from nothing.
             Based in Trinidad &amp; Tobago, he steps into the artist space with one
             clear intention: to make music that belongs to everyone.
           </p>
-          <p style={{ ...aboutStyles.body, ...aboutStyles.bodyMuted }}>
+          <p className="rv" style={{ ...aboutStyles.body, ...aboutStyles.bodyMuted, transitionDelay: '120ms' }}>
             No single genre, no single audience. Just honest sound built for people
             across cultures, ages, and moods.
           </p>
 
-          <div style={aboutStyles.metaRow}>
+          <div className="rv" style={{ ...aboutStyles.metaRow, transitionDelay: '220ms' }}>
             <div style={aboutStyles.metaItem}>
               <span style={aboutStyles.metaLabel}>Based</span>
               <span style={aboutStyles.metaValue}>Trinidad &amp; Tobago</span>

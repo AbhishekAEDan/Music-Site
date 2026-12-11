@@ -76,7 +76,13 @@ const heroStyles = {
     display: 'inline-block',
     maxWidth: '100%',
   },
+  titleStroke: {
+    width: 'min(100%, 360px)',
+    height: 12,
+  },
   soundBtn: {
+    background: 'rgba(0,0,0,0.55)',
+    color: '#fff',
     position: 'absolute',
     right: 14,
     bottom: 14,
@@ -224,80 +230,69 @@ const heroStyles = {
 };
 
 function Hero() {
-  const [mouse, setMouse] = useHeroState({ x: 0, y: 0 });
-  const [spot, setSpot] = useHeroState({ x: 0, y: 0, visible: false });
-  const [ctaHover, setCtaHover] = useHeroState(false);
   const ref = useHeroRef(null);
-  const targetRef = useHeroRef({ x: 0, y: 0 });
-  const currentRef = useHeroRef({ x: 0, y: 0 });
-  const rafRef = useHeroRef(null);
-  const visibleRef = useHeroRef(false);
+  const videoRef = useHeroRef(null);
+  const [muted, setMuted] = useHeroState(true);
 
-  useHeroEffect(() => {
-    const onMove = (e) => {
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      setMouse({
-        x: (e.clientX - cx) / cx,
-        y: (e.clientY - cy) / cy,
-      });
-    };
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
-  }, []);
+  const release = window.FEATURED_RELEASE;
+  window.useNow(30000); // re-check release state so the page flips to "Out Now" on time
+  const isOut = window.releaseIsOut(release);
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Pointer effects write CSS variables straight onto the section, so moving
+  // the mouse never re-renders React. The easing loop only runs while the
+  // pointer is inside the hero, and not at all on touch screens.
   useHeroEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || reduceMotion || !window.matchMedia('(hover: hover)').matches) return;
 
-    const onMove = (e) => {
-      const rect = el.getBoundingClientRect();
-      targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-      visibleRef.current = true;
+    const target = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let raf = null;
+
+    const onWindowMove = (e) => {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      el.style.setProperty('--px', ((e.clientX - cx) / cx).toFixed(3));
+      el.style.setProperty('--py', ((e.clientY - cy) / cy).toFixed(3));
     };
+    const tick = () => {
+      cur.x += (target.x - cur.x) * 0.1;
+      cur.y += (target.y - cur.y) * 0.1;
+      el.style.setProperty('--sx', `${cur.x.toFixed(1)}px`);
+      el.style.setProperty('--sy', `${cur.y.toFixed(1)}px`);
+      raf = Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) > 0.5 ? requestAnimationFrame(tick) : null;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const local = (e) => {
+      const r = el.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const onMove = (e) => { Object.assign(target, local(e)); kick(); };
     const onEnter = (e) => {
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      targetRef.current = { x, y };
-      currentRef.current = { x, y };
-      visibleRef.current = true;
+      const p = local(e);
+      Object.assign(target, p);
+      Object.assign(cur, p);
+      el.classList.add('spot-on');
+      kick();
     };
-    const onLeave = () => { visibleRef.current = false; };
+    const onLeave = () => el.classList.remove('spot-on');
 
-    const animate = () => {
-      const t = targetRef.current;
-      const c = currentRef.current;
-      const lerpFactor = 0.1;
-      const nx = c.x + (t.x - c.x) * lerpFactor;
-      const ny = c.y + (t.y - c.y) * lerpFactor;
-      currentRef.current = { x: nx, y: ny };
-      setSpot({ x: nx, y: ny, visible: visibleRef.current });
-      rafRef.current = requestAnimationFrame(animate);
-    };
-    rafRef.current = requestAnimationFrame(animate);
-
-    el.addEventListener('mousemove', onMove);
+    window.addEventListener('mousemove', onWindowMove, { passive: true });
+    el.addEventListener('mousemove', onMove, { passive: true });
     el.addEventListener('mouseenter', onEnter);
     el.addEventListener('mouseleave', onLeave);
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('mousemove', onWindowMove);
       el.removeEventListener('mousemove', onMove);
       el.removeEventListener('mouseenter', onEnter);
       el.removeEventListener('mouseleave', onLeave);
     };
   }, []);
 
-  const release = window.FEATURED_RELEASE;
-  const isOut = release.status === 'out-now';
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   // Teaser starts muted (browsers only autoplay silent video). The button
   // turns sound on from the start; scrolling the teaser off screen mutes it.
-  const videoRef = useHeroRef(null);
-  const [muted, setMuted] = useHeroState(true);
-  const [soundHover, setSoundHover] = useHeroState(false);
-
   const toggleSound = () => {
     const v = videoRef.current;
     if (!v) return;
@@ -325,9 +320,7 @@ function Hero() {
     return () => io.disconnect();
   }, []);
 
-  const parallax = (amt) => ({
-    transform: `translate3d(${mouse.x * amt}px, ${mouse.y * amt}px, 0)`,
-  });
+  const countdown = !isOut && release.releaseDate ? <window.Countdown date={release.releaseDate} /> : null;
 
   return (
     <section id="top" ref={ref} style={heroStyles.section}>
@@ -337,34 +330,53 @@ function Hero() {
           100% { transform: translateY(300%); }
         }
         @keyframes heroFadeUp {
-          from { opacity: 0; transform: translateY(24px); }
+          from { opacity: 0; transform: translateY(18px); }
           to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes heroFade {
           from { opacity: 0; }
           to   { opacity: 1; }
         }
-        .hero-eyebrow { animation: heroFade 1200ms ease 200ms both; }
-        .hero-title   { animation: heroFadeUp 1400ms cubic-bezier(.2,.7,.2,1) 400ms both; }
-        .hero-meta    { animation: heroFade 1200ms ease 900ms both; }
-        .hero-scroll  { animation: heroFade 1200ms ease 1300ms both; }
+        .hero-title { transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 6px), 0); }
+        .hero-paint { transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -10px), 0); }
+        .hero-spot  { opacity: 0; transition: opacity 600ms ease; }
+        #top.spot-on .hero-spot { opacity: 1; }
+        @media (hover: hover) {
+          .hero-paint-reveal { opacity: 0; }
+          #top.spot-on .hero-paint-reveal { opacity: .16; }
+        }
+        .hero-step   { animation: heroFadeUp 900ms cubic-bezier(.2,.7,.2,1) both; }
+        .hero-s1 { animation-delay: 900ms; }
+        .hero-s2 { animation-delay: 1050ms; }
+        .hero-s3 { animation-delay: 1200ms; }
+        .hero-s4 { animation-delay: 1350ms; }
+        @keyframes strokeIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+        .hero-title-stroke { animation: strokeIn 650ms cubic-bezier(.7,0,.2,1) 1350ms both; }
+        .hero-media  { animation: heroFade 1200ms ease 600ms both; }
+        .hero-scroll { animation: heroFade 1200ms ease 1600ms both; }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-step, .hero-media, .hero-scroll { animation: heroFade 300ms ease both !important; }
+          .hero-title, .hero-paint { transform: none !important; }
+          .hero-title-stroke { animation: none !important; }
+        }
       `}</style>
 
-      <div style={{ ...heroStyles.grid, ...parallax(-10) }} />
+      <div className="hero-paint" aria-hidden="true" />
+      <div className="hero-paint-reveal" aria-hidden="true" />
       <div
+        className="hero-spot"
         style={{
           ...heroStyles.spotlight,
-          opacity: spot.visible ? 1 : 0,
-          background: `radial-gradient(circle 500px at ${spot.x}px ${spot.y}px, rgba(255,245,230,0.22) 0%, rgba(255,240,220,0.12) 30%, rgba(255,235,210,0.05) 60%, transparent 80%)`,
+          background: 'radial-gradient(circle 500px at var(--sx) var(--sy), rgba(255,245,230,0.16) 0%, rgba(255,240,220,0.08) 30%, rgba(255,235,210,0.03) 60%, transparent 80%)',
         }}
       />
       <div style={heroStyles.vignette} />
 
       <div className="hero-grid" style={heroStyles.content}>
         <div className="hero-text" style={heroStyles.textCol}>
-          <h1 className="hero-title" style={{ margin: 0, ...parallax(6) }}>
+          <h1 className="hero-title" style={{ margin: 0 }}>
             <img
-              className="hero-wordmark"
+              className="hero-wordmark hero-paint-on"
               src="assets/logo-white.png"
               alt="Eshwar"
               style={heroStyles.display}
@@ -372,24 +384,24 @@ function Hero() {
           </h1>
 
           <div className="hero-meta hero-release" style={heroStyles.meta}>
-            <div className="hero-status" style={heroStyles.releaseStatus}>
+            <div className="hero-status hero-step hero-s1" style={heroStyles.releaseStatus}>
               <span style={heroStyles.trackLineLine} />
               <span>{isOut ? 'New Single · Out Now' : 'New Single · Coming Soon'}</span>
               <span style={heroStyles.trackLineLine} />
             </div>
-            <h2 className="hero-song" style={heroStyles.songTitle}>{release.title}</h2>
-            <div style={heroStyles.songMeta}>Eshwar &nbsp;·&nbsp; Single &nbsp;·&nbsp; {release.year}</div>
+            <div className="hero-step hero-s2" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <h2 className="hero-song" style={heroStyles.songTitle}>{release.title}</h2>
+              <span className="brush-line hero-title-stroke" aria-hidden="true" style={heroStyles.titleStroke} />
+            </div>
+            <div className="hero-step hero-s3">
+              {countdown || (
+                <div style={heroStyles.songMeta}>Eshwar &nbsp;·&nbsp; Single &nbsp;·&nbsp; {release.year}</div>
+              )}
+            </div>
             <a
               href="#listen"
-              onMouseEnter={() => setCtaHover(true)}
-              onMouseLeave={() => setCtaHover(false)}
-              style={{
-                ...heroStyles.cta,
-                marginTop: 16,
-                background: ctaHover ? '#fff' : 'transparent',
-                color: ctaHover ? '#000' : '#fff',
-                borderColor: ctaHover ? '#fff' : 'rgba(255,255,255,0.5)',
-              }}
+              className="paint-btn hero-step hero-s4"
+              style={{ ...heroStyles.cta, marginTop: 16 }}
             >
               <span>Listen Now</span>
               <window.IconArrow size={14} />
@@ -411,22 +423,23 @@ function Hero() {
                 playsInline
                 preload="auto"
                 aria-label={`${release.title} — teaser`}
-                style={heroStyles.teaser}
+                style={{
+                  ...heroStyles.teaser,
+                  borderColor: muted ? '#1c1c1c' : 'rgba(255,255,255,0.85)',
+                  transition: 'border-color 400ms ease',
+                }}
               />
               <button
                 type="button"
+                className="paint-btn"
                 onClick={toggleSound}
-                onMouseEnter={() => setSoundHover(true)}
-                onMouseLeave={() => setSoundHover(false)}
                 aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
                 aria-pressed={!muted}
-                style={{
-                  ...heroStyles.soundBtn,
-                  background: soundHover ? '#fff' : 'rgba(0,0,0,0.55)',
-                  color: soundHover ? '#000' : '#fff',
-                }}
+                style={heroStyles.soundBtn}
               >
-                {muted ? <window.IconSoundOff size={16} /> : <window.IconSoundOn size={16} />}
+                {muted
+                  ? <window.IconSoundOff size={16} />
+                  : <span className="eq" aria-hidden="true"><span /><span /><span /></span>}
                 <span>{muted ? 'Sound on' : 'Sound off'}</span>
               </button>
             </div>

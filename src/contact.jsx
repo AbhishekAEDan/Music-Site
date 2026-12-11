@@ -265,7 +265,6 @@ function Contact() {
   const [form, setForm] = useContactState({ name: '', email: '', subject: '', message: '' });
   const [errors, setErrors] = useContactState({});
   const [focused, setFocused] = useContactState(null);
-  const [hoverSubmit, setHoverSubmit] = useContactState(false);
   const [submitting, setSubmitting] = useContactState(false);
   const [sent, setSent] = useContactState(() => wasRecentlySent());
   const [submitError, setSubmitError] = useContactState(null);
@@ -319,8 +318,9 @@ function Contact() {
     <section id="contact" style={contactStyles.section}>
       <div style={contactStyles.inner}>
         <div style={contactStyles.header}>
-          <div style={contactStyles.sectionLabel}>— 03</div>
-          <h2 style={contactStyles.sectionTitle}>Get in Touch</h2>
+          <div className="rv" style={contactStyles.sectionLabel}><window.BrushDash />03</div>
+          <h2 className="rv-head" style={contactStyles.sectionTitle}>Get in Touch</h2>
+          <window.BrushLine width="min(80%, 380px)" style={{ margin: '14px auto 0' }} />
         </div>
 
         {sent ? (
@@ -331,7 +331,7 @@ function Contact() {
             </div>
           </div>
         ) : (
-          <form className="contact-form" style={contactStyles.form} onSubmit={submit} noValidate>
+          <form className="contact-form rv" style={contactStyles.form} onSubmit={submit} noValidate>
             <Field
               id="name"
               label="Name"
@@ -399,14 +399,10 @@ function Contact() {
               </div>
               <button
                 type="submit"
+                className="paint-btn"
                 disabled={submitting}
-                onMouseEnter={() => setHoverSubmit(true)}
-                onMouseLeave={() => setHoverSubmit(false)}
                 style={{
                   ...contactStyles.submitBtn,
-                  background: hoverSubmit ? '#fff' : 'transparent',
-                  color: hoverSubmit ? '#000' : '#fff',
-                  borderColor: hoverSubmit ? '#fff' : 'rgba(255,255,255,0.6)',
                   opacity: submitting ? 0.5 : 1,
                   cursor: submitting ? 'wait' : 'pointer',
                 }}

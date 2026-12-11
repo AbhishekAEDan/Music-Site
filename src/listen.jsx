@@ -1,4 +1,3 @@
-const { useState: useListenState } = React;
 
 const listenStyles = {
   section: {
@@ -111,7 +110,7 @@ const listenStyles = {
     borderBottom: '1px solid #151515',
     color: 'rgba(255,255,255,0.75)',
     cursor: 'pointer',
-    transition: 'color 200ms ease, padding-left 200ms ease, background 200ms ease',
+    transition: 'color 200ms ease, opacity 700ms cubic-bezier(.2,.7,.2,1), transform 700ms cubic-bezier(.2,.7,.2,1)',
     fontFamily: "'Inter', sans-serif",
     fontSize: 13,
     letterSpacing: '0.12em',
@@ -152,23 +151,23 @@ const STREAM_SERVICES = [
 ];
 
 // Rows for every service the release lists. An empty URL shows "Soon"
-// and is not clickable; a filled one shows "Open".
-function StreamList({ links, idPrefix }) {
-  const [hoverRow, setHoverRow] = useListenState(null);
+// and is not clickable; a filled one shows "Open". Rows stagger in on
+// scroll and a faint paint smear sweeps under them on hover/tap.
+function StreamList({ links }) {
   const rows = STREAM_SERVICES.filter((s) => s.key in links);
 
   return (
     <div style={listenStyles.streamList}>
-      {rows.map(({ key, name, Icon }) => {
+      {rows.map(({ key, name, Icon }, i) => {
         const href = links[key];
-        const rowId = `${idPrefix}-${key}`;
-        const hovered = href && hoverRow === rowId;
+        const delay = { transitionDelay: `${i * 60}ms` };
 
         if (!href) {
           return (
             <div
               key={key}
-              style={{ ...listenStyles.streamRow, cursor: 'default', color: 'rgba(255,255,255,0.4)' }}
+              className="rv"
+              style={{ ...listenStyles.streamRow, ...delay, cursor: 'default', color: 'rgba(255,255,255,0.4)' }}
             >
               <Icon size={18} />
               <span>{name}</span>
@@ -183,26 +182,14 @@ function StreamList({ links, idPrefix }) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              ...listenStyles.streamRow,
-              color: hovered ? '#fff' : 'rgba(255,255,255,0.7)',
-              paddingLeft: hovered ? 14 : 4,
-              background: hovered ? 'rgba(255,255,255,0.025)' : 'transparent',
-            }}
-            onMouseEnter={() => setHoverRow(rowId)}
-            onMouseLeave={() => setHoverRow(null)}
+            className="paint-row rv"
+            style={{ ...listenStyles.streamRow, ...delay, color: 'rgba(255,255,255,0.8)' }}
           >
             <Icon size={18} />
             <span>{name}</span>
             <span
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                color: 'rgba(255,255,255,0.5)',
-                transform: hovered ? 'translateX(4px)' : 'translateX(0)',
-                transition: 'transform 200ms ease',
-              }}
+              className="row-arrow"
+              style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.55)' }}
             >
               <span style={{ fontSize: 11, letterSpacing: '0.3em' }}>Open</span>
               <window.IconArrow size={14} />
@@ -231,25 +218,30 @@ function SpotifyEmbed({ trackId, height, title }) {
   );
 }
 
+function PaintedDivider() {
+  return <span className="brush-line rv-brush" aria-hidden="true" style={{ width: '100%', height: 7, opacity: 0.3, margin: '0 0 32px' }} />;
+}
+
 function Listen() {
   const featured = window.FEATURED_RELEASE;
   const earlier = window.EARLIER_RELEASES;
-  const isOut = featured.status === 'out-now';
+  const isOut = window.releaseIsOut(featured);
   const total = String(1 + earlier.length).padStart(2, '0');
 
   return (
     <section id="listen" style={listenStyles.section}>
       <div style={listenStyles.inner}>
-        <div className="listen-header" style={listenStyles.header}>
+        <div className="listen-header" style={{ ...listenStyles.header, borderBottom: 'none', position: 'relative' }}>
           <div>
-            <div style={listenStyles.sectionLabel}>— Listen Now</div>
+            <div className="rv" style={listenStyles.sectionLabel}><window.BrushDash />Listen Now</div>
           </div>
-          <div style={listenStyles.index}>01 / {total}</div>
+          <div className="rv" style={listenStyles.index}>01 / {total}</div>
+          <span className="brush-rule rv-brush" aria-hidden="true" />
         </div>
 
         {/* Featured release */}
         <div className="listen-grid" style={listenStyles.grid}>
-          <div style={listenStyles.embedWrap}>
+          <div className="rv" style={listenStyles.embedWrap}>
             {isOut && featured.spotifyTrackId ? (
               <SpotifyEmbed trackId={featured.spotifyTrackId} height="352" title={`${featured.title} on Spotify`} />
             ) : (
@@ -260,6 +252,7 @@ function Listen() {
                   sizes="(max-width: 768px) 100vw, 580px"
                 />
                 <img
+                  className="rv-develop"
                   src={`${featured.cover}-1200.jpg`}
                   srcSet={`${featured.cover}-600.jpg 600w, ${featured.cover}-1200.jpg 1200w`}
                   sizes="(max-width: 768px) 100vw, 580px"
@@ -273,35 +266,53 @@ function Listen() {
           </div>
 
           <div style={listenStyles.info}>
-            <div style={listenStyles.releaseLabel}>
+            <div className="rv" style={listenStyles.releaseLabel}>
               {isOut ? 'New Single · Out Now' : 'New Single · Coming Soon'}
             </div>
-            <h3 style={listenStyles.trackTitle}>{featured.title}</h3>
-            <div style={listenStyles.trackMeta}>Eshwar &nbsp;·&nbsp; {featured.year}</div>
+            <h3 className="rv-head" style={{ ...listenStyles.trackTitle, marginBottom: 10 }}>{featured.title}</h3>
+            <window.BrushLine style={{ marginBottom: 22 }} />
+            <div className="rv" style={listenStyles.trackMeta}>Eshwar &nbsp;·&nbsp; {featured.year}</div>
 
-            <div style={listenStyles.divider} />
+            <PaintedDivider />
 
-            <div style={listenStyles.streamLabel}>{isOut ? 'Stream & Buy' : 'Coming Soon To'}</div>
-            <StreamList links={featured.links} idPrefix="featured" />
+            <div className="rv" style={listenStyles.streamLabel}>{isOut ? 'Stream & Buy' : 'Coming Soon To'}</div>
+            <StreamList links={featured.links} />
           </div>
         </div>
 
         {/* Earlier releases */}
-        {earlier.map((rel, i) => (
-          <div key={rel.title} style={listenStyles.earlier}>
-            <div style={{ ...listenStyles.sectionLabel, ...listenStyles.earlierHeader }}>
-              — Earlier Release
+        {earlier.map((rel) => (
+          <div key={rel.title} style={{ ...listenStyles.earlier, borderTop: 'none', position: 'relative' }}>
+            <span className="brush-rule rv-brush" aria-hidden="true" style={{ top: -4, bottom: 'auto' }} />
+            <div className="rv" style={{ ...listenStyles.sectionLabel, ...listenStyles.earlierHeader }}>
+              <window.BrushDash />Earlier Release
             </div>
             <div className="listen-grid" style={listenStyles.grid}>
-              <div style={listenStyles.embedWrap}>
-                <SpotifyEmbed trackId={rel.spotifyTrackId} height="152" title={`${rel.title} on Spotify`} />
+              <div className="rv" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {rel.cover && (
+                  <picture>
+                    <source type="image/webp" srcSet={`${rel.cover}-600.webp`} />
+                    <img
+                      className="earlier-cover"
+                      src={`${rel.cover}-600.jpg`}
+                      width="600"
+                      height="600"
+                      loading="lazy"
+                      alt={`${rel.title} — Eshwar, single cover`}
+                      style={{ ...listenStyles.cover, maxWidth: 320, borderRadius: 12, border: '1px solid #1c1c1c' }}
+                    />
+                  </picture>
+                )}
+                <div style={listenStyles.embedWrap}>
+                  <SpotifyEmbed trackId={rel.spotifyTrackId} height="152" title={`${rel.title} on Spotify`} />
+                </div>
               </div>
               <div style={listenStyles.info}>
-                <div style={listenStyles.releaseLabel}>Single · Out Now</div>
-                <h3 style={listenStyles.earlierTitle}>{rel.title}</h3>
-                <div style={{ ...listenStyles.trackMeta, marginBottom: 24 }}>Eshwar &nbsp;·&nbsp; {rel.year}</div>
-                <div style={listenStyles.streamLabel}>Stream &amp; Buy</div>
-                <StreamList links={rel.links} idPrefix={`earlier-${i}`} />
+                <div className="rv" style={listenStyles.releaseLabel}>Single · Out Now</div>
+                <h3 className="rv-head" style={listenStyles.earlierTitle}>{rel.title}</h3>
+                <div className="rv" style={{ ...listenStyles.trackMeta, marginBottom: 24 }}>Eshwar &nbsp;·&nbsp; {rel.year}</div>
+                <div className="rv" style={listenStyles.streamLabel}>Stream &amp; Buy</div>
+                <StreamList links={rel.links} />
               </div>
             </div>
           </div>
@@ -312,4 +323,3 @@ function Listen() {
 }
 
 window.Listen = Listen;
-

@@ -1,9 +1,11 @@
 function App() {
+  window.useScrollReveals();
   return (
     <>
       <window.Nav />
       <main>
         <window.Hero />
+        <window.LyricBand />
         <window.Listen />
         <window.About />
         <window.Contact />
