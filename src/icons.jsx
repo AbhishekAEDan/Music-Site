@@ -102,8 +102,24 @@ const IconPlay = (p) => (
   </Icon>
 );
 
+const IconSoundOn = (p) => (
+  <Icon {...p}>
+    <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z" />
+    <path d="M15.5 9 C16.8 10.4 16.8 13.6 15.5 15" />
+    <path d="M18 6.5 C20.6 9.2 20.6 14.8 18 17.5" />
+  </Icon>
+);
+
+const IconSoundOff = (p) => (
+  <Icon {...p}>
+    <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z" />
+    <path d="M16 9.5 L21 14.5" />
+    <path d="M21 9.5 L16 14.5" />
+  </Icon>
+);
+
 Object.assign(window, {
   IconInstagram, IconYouTube, IconSpotify, IconAppleMusic,
   IconSoundCloud, IconFacebook, IconTikTok, IconAmazonMusic,
-  IconCDBaby, IconArrow, IconPlay,
+  IconCDBaby, IconArrow, IconPlay, IconSoundOn, IconSoundOff,
 });

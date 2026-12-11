@@ -71,6 +71,31 @@ const heroStyles = {
     background: '#0d0d0d',
     boxShadow: '0 30px 120px rgba(0,0,0,0.6)',
   },
+  teaserFrame: {
+    position: 'relative',
+    display: 'inline-block',
+    maxWidth: '100%',
+  },
+  soundBtn: {
+    position: 'absolute',
+    right: 14,
+    bottom: 14,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 10,
+    padding: '10px 14px',
+    border: '1px solid rgba(255,255,255,0.5)',
+    borderRadius: 0,
+    cursor: 'pointer',
+    fontFamily: "'Oswald', sans-serif",
+    fontSize: 11,
+    fontWeight: 500,
+    letterSpacing: '0.3em',
+    textTransform: 'uppercase',
+    backdropFilter: 'blur(6px)',
+    WebkitBackdropFilter: 'blur(6px)',
+    transition: 'background 200ms ease, color 200ms ease',
+  },
   songTitle: {
     fontFamily: "'Oswald', sans-serif",
     fontSize: 'clamp(40px, 5.2vw, 76px)',
@@ -267,6 +292,39 @@ function Hero() {
   const isOut = release.status === 'out-now';
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Teaser starts muted (browsers only autoplay silent video). The button
+  // turns sound on from the start; scrolling the teaser off screen mutes it.
+  const videoRef = useHeroRef(null);
+  const [muted, setMuted] = useHeroState(true);
+  const [soundHover, setSoundHover] = useHeroState(false);
+
+  const toggleSound = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.muted) {
+      v.currentTime = 0;
+      v.muted = false;
+      v.play().catch(() => {});
+      setMuted(false);
+    } else {
+      v.muted = true;
+      setMuted(true);
+    }
+  };
+
+  useHeroEffect(() => {
+    const v = videoRef.current;
+    if (!v || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && !v.muted) {
+        v.muted = true;
+        setMuted(true);
+      }
+    }, { threshold: 0.25 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
   const parallax = (amt) => ({
     transform: `translate3d(${mouse.x * amt}px, ${mouse.y * amt}px, 0)`,
   });
@@ -340,18 +398,37 @@ function Hero() {
 
         <div className="hero-media" style={heroStyles.mediaCol}>
           {release.teaser && !reduceMotion ? (
-            <video
-              className="hero-teaser"
-              src={release.teaser}
-              poster={`${release.cover}-600.jpg`}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-label={`${release.title} — teaser`}
-              style={heroStyles.teaser}
-            />
+            <div style={heroStyles.teaserFrame}>
+              <video
+                ref={videoRef}
+                className="hero-teaser"
+                src={release.teaser}
+                poster={`${release.cover}-600.jpg`}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-label={`${release.title} — teaser`}
+                style={heroStyles.teaser}
+              />
+              <button
+                type="button"
+                onClick={toggleSound}
+                onMouseEnter={() => setSoundHover(true)}
+                onMouseLeave={() => setSoundHover(false)}
+                aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+                aria-pressed={!muted}
+                style={{
+                  ...heroStyles.soundBtn,
+                  background: soundHover ? '#fff' : 'rgba(0,0,0,0.55)',
+                  color: soundHover ? '#000' : '#fff',
+                }}
+              >
+                {muted ? <window.IconSoundOff size={16} /> : <window.IconSoundOn size={16} />}
+                <span>{muted ? 'Sound on' : 'Sound off'}</span>
+              </button>
+            </div>
           ) : (
             <img
               className="hero-teaser"
