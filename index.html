@@ -42,6 +42,8 @@
     --text-ghost: rgba(255,255,255,0.12);
   }
   html, body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 300;
@@ -99,7 +101,8 @@
     .hero-release { margin-top: 28px !important; }
     .hero-teaser { height: auto !important; width: min(64vw, 260px) !important; }
     .hero-scroll { display: none !important; }
-    .hero-status > span:first-child { display: none !important; }
+    .hero-status { gap: 10px !important; letter-spacing: 0.32em !important; }
+    .hero-status > span:first-child, .hero-status > span:last-child { width: 18px !important; }
     .listen-header { flex-direction: column !important; gap: 4px !important; }
 
     /* About: stack description under heading */

@@ -53,8 +53,8 @@ const heroStyles = {
   textCol: {
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'flex-start',
-    textAlign: 'left',
+    alignItems: 'center',
+    textAlign: 'center',
   },
   mediaCol: {
     display: 'flex',
@@ -135,14 +135,14 @@ const heroStyles = {
     display: 'block',
     width: 'min(44vw, 620px)',
     height: 'auto',
-    margin: '0 0 0 -8px',
+    margin: '0 auto',
     filter: 'drop-shadow(0 4px 80px rgba(255,255,255,0.05))',
   },
   meta: {
     marginTop: 48,
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 14,
   },
   trackLine: {
@@ -374,7 +374,8 @@ function Hero() {
           <div className="hero-meta hero-release" style={heroStyles.meta}>
             <div className="hero-status" style={heroStyles.releaseStatus}>
               <span style={heroStyles.trackLineLine} />
-              <span>{isOut ? 'New Single — Out Now' : 'New Single — Coming Soon'}</span>
+              <span>{isOut ? 'New Single · Out Now' : 'New Single · Coming Soon'}</span>
+              <span style={heroStyles.trackLineLine} />
             </div>
             <h2 className="hero-song" style={heroStyles.songTitle}>{release.title}</h2>
             <div style={heroStyles.songMeta}>Eshwar &nbsp;·&nbsp; Single &nbsp;·&nbsp; {release.year}</div>
