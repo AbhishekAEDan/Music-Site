@@ -1,30 +1,35 @@
 // ─────────────────────────────────────────────────────────────
-//  RELEASES — the only place to edit on release day.
+//  RELEASES — the only place to edit when a new song comes out.
 //
-//  Once you know the release date, put it in releaseDate to show a countdown.
+//  For an upcoming song: status 'coming-soon', and optionally a releaseDate
+//  to show a countdown that flips the site to "Out Now" by itself.
 //
-//  When "Ah Need You So" goes live:
-//    1. Set status to 'out-now' (or let releaseDate flip it automatically).
-//    2. Paste the Spotify track ID into spotifyTrackId
-//       (the part after open.spotify.com/track/ and before any "?").
-//    3. Paste the Spotify, Apple Music and YouTube links into links.
-//  Links left as '' show as "Soon" and are not clickable.
+//  On release day: set status to 'out-now', paste the Spotify track ID
+//  (the part after open.spotify.com/track/ and before any "?") and fill in
+//  links. Services left out are not shown; links left as '' show as "Soon".
 // ─────────────────────────────────────────────────────────────
 
 const FEATURED_RELEASE = {
   title: 'Ah Need You So',
   year: 2026,
-  status: 'coming-soon',          // 'coming-soon' | 'out-now'
-  releaseDate: '',                // e.g. '2026-12-19T00:00:00-04:00' shows a countdown,
-                                  // and the site flips to "Out Now" by itself at that time
+  status: 'out-now',              // 'coming-soon' | 'out-now'
+  releaseDate: '',                // e.g. '2026-12-19T00:00:00-04:00'
   lyric: 'Girl without you ah doh feel whole',   // big drifting line under the hero; '' hides it
   cover: 'assets/releases/ah-need-you-so',   // -600/-1200 .webp/.jpg
-  teaser: 'assets/releases/ah-need-you-so-teaser-720.mp4',  // muted loop; '' to show the cover only
-  spotifyTrackId: '',             // RELEASE DAY: e.g. '3Gz0tN5T2ZvjQSHGspug0A'
+  teaser: 'assets/releases/ah-need-you-so-chorus-720.mp4',  // muted loop; '' to show the cover only
+  spotifyTrackId: '3jSmDTnsRmvdIVpxaqMgma',
+  // From https://song.link/Eshwar-AhNeedYouSo
   links: {
-    spotify:    '',               // RELEASE DAY: Spotify track URL
-    appleMusic: '',               // RELEASE DAY: Apple Music URL
-    youtube:    '',               // RELEASE DAY: YouTube URL
+    spotify:      'https://open.spotify.com/track/3jSmDTnsRmvdIVpxaqMgma',
+    appleMusic:   'https://music.apple.com/tt/album/ah-need-you-so-single/6851310917',
+    youtube:      'https://www.youtube.com/watch?v=cm4DG-jmED8',
+    youtubeMusic: 'https://music.youtube.com/watch?v=cm4DG-jmED8',
+    amazonMusic:  'https://music.amazon.com/albums/B0HXHP8JY5?trackAsin=B0HXHJ7XVR',
+    deezer:       'https://www.deezer.com/album/1176594821',
+    tidal:        'https://listen.tidal.com/track/590234074',
+    pandora:      'https://www.pandora.com/TR:220752394',
+    itunes:       'https://music.apple.com/tt/album/ah-need-you-so-single/6851310917?app=itunes',
+    amazonStore:  'https://amazon.com/dp/B0HXHJ7XVR',
   },
 };
 

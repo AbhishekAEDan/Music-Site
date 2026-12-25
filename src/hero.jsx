@@ -142,7 +142,7 @@ const heroStyles = {
     width: 'min(44vw, 620px)',
     height: 'auto',
     margin: '0 auto',
-    filter: 'drop-shadow(0 4px 80px rgba(255,255,255,0.05))',
+    position: 'relative',
   },
   meta: {
     marginTop: 48,
@@ -233,6 +233,7 @@ function Hero() {
   const ref = useHeroRef(null);
   const videoRef = useHeroRef(null);
   const [muted, setMuted] = useHeroState(true);
+  const [signed, setSigned] = useHeroState(false);   // wordmark fully painted
 
   const release = window.FEATURED_RELEASE;
   window.useNow(30000); // re-check release state so the page flips to "Out Now" on time
@@ -343,7 +344,7 @@ function Hero() {
         #top.spot-on .hero-spot { opacity: 1; }
         @media (hover: hover) {
           .hero-paint-reveal { opacity: 0; }
-          #top.spot-on .hero-paint-reveal { opacity: .16; }
+          #top.painted.spot-on .hero-paint-reveal { opacity: .16; }
         }
         .hero-step   { animation: heroFadeUp 900ms cubic-bezier(.2,.7,.2,1) both; }
         .hero-s1 { animation-delay: 900ms; }
@@ -361,7 +362,16 @@ function Hero() {
         }
       `}</style>
 
-      <div className="hero-paint" aria-hidden="true" />
+      <window.PaintCanvas
+        className="hero-paint"
+        src="assets/paint/hero-texture.webp"
+        width={1200}
+        height={733}
+        strokes={window.heroStrokes}
+        delay={200}
+        instant={reduceMotion}
+        onDone={() => ref.current.classList.add('painted')}
+      />
       <div className="hero-paint-reveal" aria-hidden="true" />
       <div
         className="hero-spot"
@@ -375,12 +385,27 @@ function Hero() {
       <div className="hero-grid" style={heroStyles.content}>
         <div className="hero-text" style={heroStyles.textCol}>
           <h1 className="hero-title" style={{ margin: 0 }}>
-            <img
-              className="hero-wordmark hero-paint-on"
-              src="assets/logo-white.png"
-              alt="Eshwar"
-              style={heroStyles.display}
-            />
+            <span className="hero-wordmark" style={heroStyles.display}>
+              <img
+                src="assets/logo-white.png"
+                alt="Eshwar"
+                width="891"
+                height="294"
+                style={{ display: 'block', width: '100%', height: 'auto', opacity: signed ? 1 : 0 }}
+              />
+              {!signed && (
+                <window.PaintCanvas
+                  src="assets/logo-white.png"
+                  width={891}
+                  height={294}
+                  strokes={window.WORDMARK_STROKES}
+                  delay={300}
+                  instant={reduceMotion}
+                  onDone={() => setSigned(true)}
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                />
+              )}
+            </span>
           </h1>
 
           <div className="hero-meta hero-release" style={heroStyles.meta}>

@@ -81,6 +81,46 @@ const IconAmazonMusic = (p) => (
   </Icon>
 );
 
+const IconYouTubeMusic = (p) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5.2" />
+    <path d="M10.6 9.8 L14.2 12 L10.6 14.2 Z" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
+const IconDeezer = (p) => (
+  <Icon {...p}>
+    <path d="M3.5 17 H6.5 M8.5 17 H11.5 M13.5 17 H16.5 M18.5 17 H21" />
+    <path d="M8.5 13.5 H11.5 M13.5 13.5 H16.5 M18.5 13.5 H21" />
+    <path d="M8.5 10 H11.5 M18.5 10 H21" />
+    <path d="M18.5 6.5 H21" />
+  </Icon>
+);
+
+const IconTidal = (p) => (
+  <Icon {...p}>
+    <path d="M5.5 6 L8.7 9.2 L5.5 12.4 L2.3 9.2 Z" />
+    <path d="M12 6 L15.2 9.2 L12 12.4 L8.8 9.2 Z" />
+    <path d="M18.5 6 L21.7 9.2 L18.5 12.4 L15.3 9.2 Z" />
+    <path d="M12 12.4 L15.2 15.6 L12 18.8 L8.8 15.6 Z" />
+  </Icon>
+);
+
+const IconPandora = (p) => (
+  <Icon {...p}>
+    <path d="M7 20 V4 H12.5 C16 4 18 6.2 18 9 C18 12.2 15.6 14.5 12 14.5 H11 V20 Z" />
+  </Icon>
+);
+
+const IconBuy = (p) => (
+  <Icon {...p}>
+    <path d="M12 4 V14.5" />
+    <path d="M7.5 10.5 L12 15 L16.5 10.5" />
+    <path d="M4.5 19.5 H19.5" />
+  </Icon>
+);
+
 const IconCDBaby = (p) => (
   <Icon {...p}>
     <circle cx="12" cy="12" r="9" />
@@ -121,5 +161,6 @@ const IconSoundOff = (p) => (
 Object.assign(window, {
   IconInstagram, IconYouTube, IconSpotify, IconAppleMusic,
   IconSoundCloud, IconFacebook, IconTikTok, IconAmazonMusic,
+  IconYouTubeMusic, IconDeezer, IconTidal, IconPandora, IconBuy,
   IconCDBaby, IconArrow, IconPlay, IconSoundOn, IconSoundOff,
 });

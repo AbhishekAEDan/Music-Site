@@ -4,17 +4,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Ah Need You So — Eshwar</title>
-<meta name="description" content="Eshwar — new single &quot;Ah Need You So&quot; coming soon. Listen to &quot;Always and Forever&quot; on Spotify, Apple Music, YouTube and more." />
+<meta name="description" content="Eshwar — new single &quot;Ah Need You So&quot; out now. Listen on Spotify, Apple Music, YouTube and more." />
 <link rel="canonical" href="https://eshwarhq.com/" />
 
 <!-- Open Graph -->
 <meta property="og:type" content="music.song" />
 <meta property="og:site_name" content="Eshwar" />
 <meta property="og:title" content="Ah Need You So — Eshwar" />
-<meta property="og:description" content="New single &quot;Ah Need You So&quot; — coming soon." />
+<meta property="og:description" content="New single &quot;Ah Need You So&quot; — out now. Listen everywhere." />
 <meta property="og:url" content="https://eshwarhq.com/" />
-<!-- RELEASE DAY: swap the share image to ah-need-you-so-1200.jpg (1200x1200) or an "Out Now" card -->
-<meta property="og:image" content="https://eshwarhq.com/assets/releases/ah-need-you-so-share-coming-soon.jpg" />
+<meta property="og:image" content="https://eshwarhq.com/assets/releases/ah-need-you-so-share-out-now.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="675" />
 <meta property="og:image:alt" content="Ah Need You So — Eshwar, single cover" />
@@ -22,10 +21,11 @@
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Ah Need You So — Eshwar" />
-<meta name="twitter:description" content="New single &quot;Ah Need You So&quot; — coming soon." />
-<meta name="twitter:image" content="https://eshwarhq.com/assets/releases/ah-need-you-so-share-coming-soon.jpg" />
+<meta name="twitter:description" content="New single &quot;Ah Need You So&quot; — out now. Listen everywhere." />
+<meta name="twitter:image" content="https://eshwarhq.com/assets/releases/ah-need-you-so-share-out-now.jpg" />
 <meta name="twitter:image:alt" content="Ah Need You So — Eshwar, single cover" />
-<link rel="preload" href="assets/paint/wipe-mask.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/logo-white.png" as="image" type="image/png">
+<link rel="preload" href="assets/paint/hero-texture.webp" as="image" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -169,38 +169,25 @@
   .paint-row:hover .row-arrow { transform: translateX(4px); }
   .paint-row:active::before { transition-duration: 120ms; }
 
-  /* Hero: wordmark painted on with one brush pass */
-  .hero-paint-on {
-    -webkit-mask-image: url('assets/paint/wipe-mask.webp');
-            mask-image: url('assets/paint/wipe-mask.webp');
-    -webkit-mask-size: 300% 100%;
-            mask-size: 300% 100%;
-    -webkit-mask-repeat: no-repeat;
-            mask-repeat: no-repeat;
-    -webkit-mask-position: 100% 0;
-            mask-position: 100% 0;
-    animation: paintOn 1100ms cubic-bezier(.65,0,.2,1) 300ms forwards;
-  }
-  @keyframes paintOn {
-    to { -webkit-mask-position: 0 0; mask-position: 0 0; }
-  }
-
-  /* Hero background paint: faint everywhere, brighter where the cursor rubs */
+  /* Hero background paint: goes on wet and bright (see src/paint.jsx), dries
+     to a fainter tone, then brightens again where the cursor rubs */
   .hero-paint, .hero-paint-reveal {
     position: absolute;
-    inset: -4%;
-    background: url('assets/paint/hero-texture.webp') center / cover no-repeat;
+    top: -4%; left: -4%;
+    width: 108%; height: 108%;
     pointer-events: none;
   }
-  .hero-paint { opacity: .035; }
+  .hero-paint { object-fit: cover; opacity: .17; transition: opacity 1800ms ease; }
+  .painted .hero-paint { opacity: .07; }
   .hero-paint-reveal {
-    opacity: .16;
+    background: url('assets/paint/hero-texture.webp') center / cover no-repeat;
+    opacity: 0;
     -webkit-mask-image: radial-gradient(circle 420px at var(--sx) var(--sy), #000 0%, rgba(0,0,0,.5) 45%, transparent 75%);
             mask-image: radial-gradient(circle 420px at var(--sx) var(--sy), #000 0%, rgba(0,0,0,.5) 45%, transparent 75%);
     transition: opacity 600ms ease;
   }
   @media (hover: none) {
-    .hero-paint-reveal { opacity: .1; animation: paintDrift 24s ease-in-out infinite alternate; }
+    .painted .hero-paint-reveal { opacity: .1; animation: paintDrift 24s ease-in-out infinite alternate; }
   }
   @keyframes paintDrift {
     0%   { --sx: 15%; --sy: 30%; }
@@ -223,6 +210,24 @@
     50%      { transform: scaleY(1); }
   }
 
+  /* Header logo: hidden while the big hero wordmark is on screen */
+  .nav-brand { transition: opacity 300ms ease, visibility 300ms, height 300ms ease, margin 300ms ease; }
+  .nav-brand-off { opacity: 0; visibility: hidden; }
+  /* Until it shows, the icons sit in the middle so the left isn't left empty.
+     193px = 48px side padding + half the width of the icon row. */
+  @media (min-width: 769px) {
+    .nav-socials { transition: transform 700ms cubic-bezier(.77,0,.175,1); }
+    .nav-socials-mid { transform: translateX(calc(193px - min(100vw, 1440px) / 2)); }
+  }
+
+  /* Narrow desktop: one tall link list, so line the cover up with its top */
+  @media (min-width: 769px) and (max-width: 1099px) { .listen-grid { align-items: start !important; } }
+
+  /* Long link lists: two columns on wide screens */
+  @media (min-width: 1100px) {
+    .stream-list-long { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 36px !important; }
+  }
+
   /* Countdown digits slide in */
   .cd-digit { display: inline-block; animation: cdIn 200ms cubic-bezier(.2,.7,.2,1); }
   @keyframes cdIn { from { transform: translateY(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -239,8 +244,9 @@
   @media (prefers-reduced-motion: reduce) {
     .rv, .rv-head, .rv-brush { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
     .rv-develop { filter: none !important; transition: none !important; }
-    .hero-paint-on { -webkit-mask-image: none; mask-image: none; animation: none; }
+    .hero-paint { transition: none; }
     .hero-paint-reveal { animation: none !important; }
+    .nav-brand, .nav-socials { transition: none !important; }
     .eq span, .cd-digit { animation: none !important; }
     .lyric-track { animation: none !important; width: 100%; justify-content: center; }
     .lyric-track > *:nth-child(2) { display: none; }
@@ -255,6 +261,8 @@
       gap: 10px !important;
       padding: 16px 20px !important;
     }
+
+    .nav-brand-off { height: 0 !important; margin-bottom: -10px; }
 
     /* Listen: single column so Spotify embed appears */
     .listen-grid {
@@ -313,6 +321,7 @@
 <script type="text/babel" src="src/releases.jsx"></script>
 <script type="text/babel" src="src/icons.jsx"></script>
 <script type="text/babel" src="src/motion.jsx"></script>
+<script type="text/babel" src="src/paint.jsx"></script>
 <script type="text/babel" src="src/nav.jsx"></script>
 <script type="text/babel" src="src/hero.jsx"></script>
 <script type="text/babel" src="src/listen.jsx"></script>

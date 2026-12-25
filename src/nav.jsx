@@ -55,12 +55,25 @@ const NAV_SOCIALS = [
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [hovered, setHovered] = useState(null);
+  const [showBrand, setShowBrand] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // The small logo only appears once the big hero wordmark has scrolled away.
+  useEffect(() => {
+    const mark = document.querySelector('.hero-wordmark');
+    if (!mark || !('IntersectionObserver' in window)) {
+      setShowBrand(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setShowBrand(!e.isIntersecting), { rootMargin: '-70px 0px 0px 0px' });
+    io.observe(mark);
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -74,14 +87,19 @@ function Nav() {
       }}
     >
       <div className="nav-inner" style={navStyles.inner}>
-        <a href="#top" style={navStyles.brand} aria-label="Eshwar — Home">
+        <a
+          href="#top"
+          className={showBrand ? 'nav-brand' : 'nav-brand nav-brand-off'}
+          style={navStyles.brand}
+          aria-label="Eshwar — Home"
+        >
           <img
             src="assets/logo-white.png"
             alt="Eshwar"
             style={navStyles.brandImg}
           />
         </a>
-        <div style={navStyles.socials}>
+        <div className={showBrand ? 'nav-socials' : 'nav-socials nav-socials-mid'} style={navStyles.socials}>
           {NAV_SOCIALS.map(({ name, Icon, href }) => (
             <a
               key={name}

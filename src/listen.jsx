@@ -146,8 +146,14 @@ const STREAM_SERVICES = [
   { key: 'spotify',     name: 'Spotify',      Icon: window.IconSpotify },
   { key: 'appleMusic',  name: 'Apple Music',  Icon: window.IconAppleMusic },
   { key: 'youtube',     name: 'YouTube',      Icon: window.IconYouTube },
+  { key: 'youtubeMusic', name: 'YouTube Music', Icon: window.IconYouTubeMusic },
   { key: 'soundcloud',  name: 'SoundCloud',   Icon: window.IconSoundCloud },
   { key: 'amazonMusic', name: 'Amazon Music', Icon: window.IconAmazonMusic },
+  { key: 'deezer',      name: 'Deezer',       Icon: window.IconDeezer },
+  { key: 'tidal',       name: 'Tidal',        Icon: window.IconTidal },
+  { key: 'pandora',     name: 'Pandora',      Icon: window.IconPandora },
+  { key: 'itunes',      name: 'iTunes Store', Icon: window.IconBuy, action: 'Buy' },
+  { key: 'amazonStore', name: 'Amazon Store', Icon: window.IconBuy, action: 'Buy' },
 ];
 
 // Rows for every service the release lists. An empty URL shows "Soon"
@@ -157,8 +163,8 @@ function StreamList({ links }) {
   const rows = STREAM_SERVICES.filter((s) => s.key in links);
 
   return (
-    <div style={listenStyles.streamList}>
-      {rows.map(({ key, name, Icon }, i) => {
+    <div className={rows.length > 6 ? 'stream-list stream-list-long' : 'stream-list'} style={listenStyles.streamList}>
+      {rows.map(({ key, name, Icon, action = 'Open' }, i) => {
         const href = links[key];
         const delay = { transitionDelay: `${i * 60}ms` };
 
@@ -191,7 +197,7 @@ function StreamList({ links }) {
               className="row-arrow"
               style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.55)' }}
             >
-              <span style={{ fontSize: 11, letterSpacing: '0.3em' }}>Open</span>
+              <span style={{ fontSize: 11, letterSpacing: '0.3em' }}>{action}</span>
               <window.IconArrow size={14} />
             </span>
           </a>
@@ -241,10 +247,8 @@ function Listen() {
 
         {/* Featured release */}
         <div className="listen-grid" style={listenStyles.grid}>
-          <div className="rv" style={listenStyles.embedWrap}>
-            {isOut && featured.spotifyTrackId ? (
-              <SpotifyEmbed trackId={featured.spotifyTrackId} height="352" title={`${featured.title} on Spotify`} />
-            ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div className="rv" style={listenStyles.embedWrap}>
               <picture>
                 <source
                   type="image/webp"
@@ -262,6 +266,11 @@ function Listen() {
                   style={listenStyles.cover}
                 />
               </picture>
+            </div>
+            {isOut && featured.spotifyTrackId && (
+              <div className="rv" style={listenStyles.embedWrap}>
+                <SpotifyEmbed trackId={featured.spotifyTrackId} height="152" title={`${featured.title} on Spotify`} />
+              </div>
             )}
           </div>
 
