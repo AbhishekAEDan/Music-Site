@@ -64,14 +64,14 @@ function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // The small logo only appears once the big hero wordmark has scrolled away.
+  // The small logo takes over once half the big hero wordmark is under the header.
   useEffect(() => {
     const mark = document.querySelector('.hero-wordmark');
     if (!mark || !('IntersectionObserver' in window)) {
       setShowBrand(true);
       return;
     }
-    const io = new IntersectionObserver(([e]) => setShowBrand(!e.isIntersecting), { rootMargin: '-70px 0px 0px 0px' });
+    const io = new IntersectionObserver(([e]) => setShowBrand(e.intersectionRatio < 0.5), { rootMargin: '-82px 0px 0px 0px', threshold: [0, 0.5] });
     io.observe(mark);
     return () => io.disconnect();
   }, []);
@@ -80,7 +80,7 @@ function Nav() {
     <nav
       style={{
         ...navStyles.wrap,
-        backgroundColor: scrolled ? 'rgba(10,10,10,0.82)' : 'transparent',
+        backgroundColor: scrolled ? 'rgba(10,10,10,0.95)' : 'transparent',
         backdropFilter: scrolled ? 'blur(14px) saturate(140%)' : 'none',
         WebkitBackdropFilter: scrolled ? 'blur(14px) saturate(140%)' : 'none',
         borderBottom: `1px solid ${scrolled ? 'rgba(255,255,255,0.06)' : 'transparent'}`,
