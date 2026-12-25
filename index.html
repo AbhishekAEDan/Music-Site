@@ -211,7 +211,7 @@
   }
 
   /* Header logo: hidden while the big hero wordmark is on screen */
-  .nav-brand { transition: opacity 300ms ease, visibility 300ms, height 300ms ease, margin 300ms ease; }
+  .nav-brand { transition: opacity 300ms ease, visibility 300ms; }
   .nav-brand-off { opacity: 0; visibility: hidden; }
   /* Until it shows, the icons sit in the middle so the left isn't left empty.
      193px = 48px side padding + half the width of the icon row. */
@@ -262,7 +262,9 @@
       padding: 16px 20px !important;
     }
 
-    .nav-brand-off { height: 0 !important; margin-bottom: -10px; }
+    /* Icons sit in the logo's spot (34px logo + 10px gap) until it shows */
+    .nav-socials { transition: transform 300ms cubic-bezier(.77,0,.175,1); }
+    .nav-socials-mid { transform: translateY(-44px); }
 
     /* Listen: single column so Spotify embed appears */
     .listen-grid {
